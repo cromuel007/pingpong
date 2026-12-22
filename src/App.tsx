@@ -7,7 +7,7 @@ import type { PongAudio, SoundEvent } from './game/audio'
 type Phase = 'ready' | 'playing' | 'paused' | 'over'
 type PageViewResponse = { success?: unknown; count?: unknown }
 
-const API_URL = 'https://blog-api.tubbylab.com'
+const API_URL = 'https://portfolio-api.tubbylab.com'
 let pageViewRequest: Promise<PageViewResponse> | null = null
 
 export default function App() {
