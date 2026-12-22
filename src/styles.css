@@ -37,4 +37,5 @@ button,.score-number,.player-name,.brand,.overlay h1,.overlay h2{font-family:var
 .control-icon svg{width:16px;height:16px;stroke-width:1.8}
 .icon-button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .icon-button svg{width:14px;height:14px;stroke-width:1.8;flex:none}
+.visitor-count{margin-left:4px;opacity:.7;font-size:7px}
 @media(max-width:600px){.control-note small{display:none}.action-buttons{gap:4px}}

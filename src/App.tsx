@@ -5,6 +5,10 @@ import { createPongAudio } from './game/audio'
 import type { PongAudio, SoundEvent } from './game/audio'
 
 type Phase = 'ready' | 'playing' | 'paused' | 'over'
+type PageViewResponse = { success?: unknown; count?: unknown }
+
+const API_URL = 'https://blog-api.tubbylab.com'
+let pageViewRequest: Promise<PageViewResponse> | null = null
 
 export default function App() {
   const [phase, setPhase] = useState<Phase>('ready')
@@ -14,9 +18,35 @@ export default function App() {
   const [difficulty, setDifficulty] = useState(0)
   const [playerFlag, setPlayerFlag] = useState('🌐')
   const [soundEnabled, setSoundEnabled] = useState(true)
+  const [visitorCount, setVisitorCount] = useState<number | null>(null)
   const audioRef = useRef<PongAudio | null>(null)
 
   useEffect(() => () => audioRef.current?.dispose(), [])
+
+  useEffect(() => {
+    let mounted = true
+    pageViewRequest ??= fetch(`${API_URL}/api/pageviews`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        url: window.location.origin,
+        referrer: document.referrer || null,
+      }),
+    }).then((response) => {
+      if (!response.ok) throw new Error(`Page view request failed (${response.status})`)
+      return response.json() as Promise<PageViewResponse>
+    })
+
+    pageViewRequest
+      .then((data) => {
+        if (mounted && data.success && typeof data.count === 'number') setVisitorCount(data.count)
+      })
+      .catch((error: unknown) => {
+        if (mounted) console.error('Failed to record page view:', error)
+      })
+
+    return () => { mounted = false }
+  }, [])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -96,6 +126,6 @@ export default function App() {
 
       <div className="controls-row"><div className="control-note"><span className="control-icon"><MoveVertical aria-hidden="true" /></span><span><b>Drag to move</b><small>Anywhere on the left side</small></span></div><div className="action-buttons"><button className="icon-button sound-toggle" aria-label={soundEnabled ? 'Mute sound and music' : 'Enable sound and music'} onClick={toggleSound}>{soundEnabled ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}{soundEnabled ? 'Sound on' : 'Sound off'}</button>{phase === 'playing' && <button className="icon-button" aria-label="Pause game" onClick={pauseMatch}><Pause aria-hidden="true" />Pause</button>}{phase !== 'over' && <button className="icon-button" aria-label="Restart game" onClick={restart}><RotateCcw aria-hidden="true" />Restart</button>}</div></div>
     </section>
-    <footer className="copyright">© 2026 <a href="https://tubbylab.com/" target="_blank" rel="noreferrer">Cromuel</a> 🍆. All rights reserved.</footer>
+    <footer className="copyright">© 2026 <a href="https://tubbylab.com/" target="_blank" rel="noreferrer">Cromuel</a> 🍆. All rights reserved.{visitorCount !== null && <span className="visitor-count"> · {visitorCount} visits</span>}</footer>
   </main>
 }
